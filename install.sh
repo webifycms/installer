@@ -58,6 +58,10 @@ check_prerequisites() {
         missing_deps=1
     fi
 
+    # No Node toolchain is required. The theme ships its stylesheets and modules
+    # as plain files under `assets/`, and vendored dependencies (Alpine) are
+    # resolved through the published import map — there is nothing to build.
+
     if [ $missing_deps -ne 0 ]; then
         error "Please install the missing dependencies and try again."
         exit 1
@@ -65,6 +69,10 @@ check_prerequisites() {
 
     info "All prerequisites met."
 }
+
+# build_theme_assets was removed with the bundler pipeline: the theme ships its
+# stylesheets, modules and vendored dependencies as plain files under `assets/`,
+# so there is no bundle to produce before publishing.
 
 install_development() {
     check_prerequisites
@@ -165,6 +173,14 @@ install_development() {
     info "Installing app dependencies..."
     cd "$app_dir"
     COMPOSER=composer.local.json composer install
+
+    # Publishing is a required build step: no assets are written on the request path,
+    # so the theme's, the extensions' and the app's assets must be published here.
+    # Composer install does not trigger this (the post-install hook was removed),
+    # so it stays an explicit step. There is no build step to run before it — the
+    # theme's files are committed as they are published.
+    info "Publishing assets..."
+    php bin/console assets:publish
 
     info "Installation complete!"
     echo ""
