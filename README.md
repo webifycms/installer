@@ -74,7 +74,8 @@ Use this when you want to change the extensions or the theme.
   - `theme-canvas` into `themes/`
 - Creates `composer.local.json` in the application with path references to those
   checkouts, and points Composer at them with symlinks.
-- Installs dependencies from the local checkouts.
+- Refreshes `composer.local.lock` from the application's committed lock, then
+  installs dependencies from the local checkouts.
 - Publishes assets.
 - Offers to start PHP's built-in server at `http://localhost:8000`.
 

@@ -161,7 +161,7 @@ install_test() {
 
     info "Installing dependencies from the application's Composer lock..."
     cd "$app_dir"
-    composer install
+    composer install --no-interaction
 
     publish_assets
     finish_development_install "$app_dir"
@@ -258,10 +258,11 @@ install_development() {
         );
     ' "$app_dir"
 
-    if [ ! -f "$app_dir/composer.local.lock" ]; then
-        info "Creating composer.local.lock from composer.lock..."
-        cp "$app_dir/composer.lock" "$app_dir/composer.local.lock"
-    fi
+    # Composer only updates the four local packages, so anything left in an old
+    # local lock stays fixed. A lock from an earlier application version can pin
+    # a package the current one rejects and stop the install before it starts.
+    info "Refreshing composer.local.lock from composer.lock..."
+    cp -f "$app_dir/composer.lock" "$app_dir/composer.local.lock"
 
     info "Installing dependencies from the local checkouts..."
     cd "$app_dir"

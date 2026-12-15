@@ -50,16 +50,19 @@ Use this mode when the goal is only to run the latest code.
   Each path repository sets `symlink: true` and fixes the package version to
   `dev-main`, because the application requires `dev-main` while a checkout may
   label itself with a release number (`ext-base` declares `0.1.0-alpha`).
-- Copies `composer.lock` to `composer.local.lock` when the local lock does not
-  exist, then runs `COMPOSER=composer.local.json composer update` for only the
-  four path packages with `--with-dependencies`. This turns those lock entries
-  into path entries and leaves the rest of the locked versions alone.
+- Refreshes `composer.local.lock` from `composer.lock` on every run, then runs
+  `COMPOSER=composer.local.json composer update` for only the four path packages
+  with `--with-dependencies`. This turns those lock entries into path entries and
+  leaves the rest of the locked versions alone. A lock from an earlier
+  application version would keep versions the current application rejects, so
+  Composer would stop before linking the local packages.
 - Symlinks the checkouts into `app/extensions/` and `app/themes/`, so an edit in
   a sibling checkout is used immediately.
 - Offers to start `php -S localhost:8000 -t public/`.
 
-The installer regenerates `composer.local.json` on every development install. It
-is a generated, git-ignored file, not a hand-maintained one.
+The installer regenerates both `composer.local.json` and `composer.local.lock`
+on every development install. They are generated, git-ignored files, not
+hand-maintained ones.
 
 ### Production
 
