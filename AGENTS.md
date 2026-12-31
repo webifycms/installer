@@ -28,6 +28,9 @@ The menu offers three choices: **Test**, **Development**, and a greyed-out
 - Creates `.env` from `.env.example` and sets `APP_ENV=development` in both
   available modes.
 - Publishes assets at the end of both available modes.
+- Asks for the development server port (default `8000`), writes the matching
+  `APP_BASE_URL`, and offers to start the server on that port. Manual startup
+  instructions explain how to set `APP_BASE_URL` to another public URL.
 
 ### Test mode
 
@@ -36,7 +39,7 @@ The menu offers three choices: **Test**, **Development**, and a greyed-out
   `webifycms/ext-base`, `webifycms/ext-admin`, `webifycms/ext-user` and
   `webifycms/theme-canvas` at `dev-main`, so Composer installs them from the
   application's lock file as ordinary managed copies.
-- Offers to start `php -S localhost:8000 -t public/`.
+- Asks for a port (default `8000`) and offers to start `php -S localhost:<port> -t public/`.
 
 Use this mode when the goal is only to run the latest code.
 
@@ -58,7 +61,7 @@ Use this mode when the goal is only to run the latest code.
   Composer would stop before linking the local packages.
 - Symlinks the checkouts into `app/extensions/` and `app/themes/`, so an edit in
   a sibling checkout is used immediately.
-- Offers to start `php -S localhost:8000 -t public/`.
+- Asks for a port (default `8000`) and offers to start `php -S localhost:<port> -t public/`.
 
 The installer regenerates both `composer.local.json` and `composer.local.lock`
 on every development install. They are generated, git-ignored files, not

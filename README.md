@@ -62,7 +62,10 @@ Use this when you only want to try the latest code.
 - Runs `composer install`, so the extensions and the theme come from the
   application's `composer.lock`.
 - Publishes assets.
-- Offers to start PHP's built-in server at `http://localhost:8000`.
+- Asks for a development server port (default `8000`), sets `APP_BASE_URL` in
+  `.env` to match, and offers to start PHP's built-in server on that port.
+  When starting the server manually, set `APP_BASE_URL` to the public URL you
+  open in the browser, including the port when it is non-standard.
 
 ## Development mode
 
@@ -77,7 +80,10 @@ Use this when you want to change the extensions or the theme.
 - Refreshes `composer.local.lock` from the application's committed lock, then
   installs dependencies from the local checkouts.
 - Publishes assets.
-- Offers to start PHP's built-in server at `http://localhost:8000`.
+- Asks for a development server port (default `8000`), sets `APP_BASE_URL` in
+  `.env` to match, and offers to start PHP's built-in server on that port.
+  When starting the server manually, set `APP_BASE_URL` to the public URL you
+  open in the browser, including the port when it is non-standard.
 
 An edit in any of the checked-out packages is used immediately, without
 reinstalling.

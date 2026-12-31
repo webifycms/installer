@@ -118,24 +118,86 @@ publish_assets() {
     php bin/console assets:publish
 }
 
-# Prints the start command and, if wanted, starts the built-in server. Both test
-# and development installs run with APP_ENV=development and end here.
+# Asks which port the built-in server should use. The answer is printed so the
+# caller can use it for both the server command and the public application URL.
+choose_server_port() {
+    local port
+
+    while true; do
+        read -r -p "Port for the development server (default 8000): " port
+        port=${port:-8000}
+
+        if [[ "$port" =~ ^[1-9][0-9]*$ ]] && (( port >= 1 && port <= 65535 )); then
+            printf '%s\n' "$port"
+            return
+        fi
+
+        error "Please enter a port between 1 and 65535." >&2
+    done
+}
+
+# Updates APP_BASE_URL in the generated settings file and prints the chosen URL.
+# An existing scheme, host and subdirectory are kept so a custom local domain is
+# not replaced with localhost; only the port follows the development server.
+configure_app_base_url() {
+    local app_dir=$1
+    local port=$2
+    local existing scheme authority host path base_url escaped_base_url
+
+    existing=$(sed -n 's/^APP_BASE_URL=//p' "$app_dir/.env" | tail -n 1)
+    base_url="http://localhost:$port"
+
+    if [[ "$existing" =~ ^([a-zA-Z][a-zA-Z0-9+.-]*://)([^/]+)(/.*)?$ ]]; then
+        scheme=${BASH_REMATCH[1]}
+        authority=${BASH_REMATCH[2]}
+        path=${BASH_REMATCH[3]}
+
+        if [[ "$authority" =~ ^(\[[^]]+\])(:[0-9]+)?$ ]]; then
+            host=${BASH_REMATCH[1]}
+        elif [[ "$authority" =~ ^([^:]+)(:[0-9]+)?$ ]]; then
+            host=${BASH_REMATCH[1]}
+        else
+            host=$authority
+        fi
+
+        base_url="${scheme}${host}:${port}${path}"
+    fi
+
+    if grep -q '^APP_BASE_URL=' "$app_dir/.env"; then
+        escaped_base_url=${base_url//&/\\&}
+        sed -i "s|^APP_BASE_URL=.*|APP_BASE_URL=$escaped_base_url|" "$app_dir/.env"
+    else
+        printf '\nAPP_BASE_URL=%s\n' "$base_url" >> "$app_dir/.env"
+    fi
+
+    printf '%s\n' "$base_url"
+}
+
+# Asks for the public URL's port, records the matching APP_BASE_URL, and, if
+# wanted, starts the built-in server. Both test and development installs run
+# with APP_ENV=development and end here.
 finish_development_install() {
     local app_dir=$1
+    local port base_url start_server
+
+    port=$(choose_server_port)
+    base_url=$(configure_app_base_url "$app_dir" "$port")
 
     info "Installation complete!"
     echo ""
-    echo -e "  ${GREEN}php -S localhost:8000 -t app/public/${NC}"
+    echo -e "  ${GREEN}php -S localhost:$port -t app/public/${NC}"
     echo ""
 
-    read -p "Do you want to start the development server now? (Y/n): " start_server
+    read -r -p "Do you want to start the development server now? (Y/n): " start_server
     start_server=${start_server:-Y}
 
     if [[ "$start_server" =~ ^[Yy]$ ]]; then
-        info "Starting development server..."
-        php -S localhost:8000 -t "$app_dir/public/"
+        info "Starting development server at $base_url ..."
+        php -S "localhost:$port" -t "$app_dir/public/"
     else
-        info "You can start the server later with: php -S localhost:8000 -t app/public/"
+        info "You can start the server later with: php -S localhost:$port -t app/public/"
+        info "Set APP_BASE_URL in app/.env to the public URL you will use in the browser, for example APP_BASE_URL=$base_url."
+        info "If you use a different scheme, host, or subdirectory, include those too, and include the port when it is non-standard."
     fi
 }
 
